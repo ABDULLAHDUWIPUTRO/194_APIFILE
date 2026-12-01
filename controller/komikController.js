@@ -32,6 +32,42 @@ async function getAll(req, res) {
     }
 }
 
+async function getById(req, res) {
+    try {
+        const { id } = req.params;
+
+        const komik = await Komik.findByPk(id, {
+            include: [
+                {
+                    model: Penulis,
+                    as: "penulis",
+                    attributes: ["id", "nama", "email"]
+                },
+                {
+                    model: Genre,
+                    as: "genre",
+                    through: {
+                        attributes: []
+                    }
+                }
+            ]
+        });
+
+        if (!komik) {
+            return res.status(404).json({
+                message: "Komik tidak ditemukan."
+            });
+        }
+
+        return res.status(200).json(komik);
+
+    } catch (error) {
+        return res.status(500).json({
+            message: error.message
+        });
+    }
+}
+
 async function create(req, res) {
     try {
         const {
@@ -190,7 +226,8 @@ async function remove(req, res) {
 }
 
 module.exports = {
-    getAll,
+   getAll,
+    getById,
     create,
     update,
     remove
